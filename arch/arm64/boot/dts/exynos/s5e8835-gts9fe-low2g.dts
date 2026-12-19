@@ -12,8 +12,6 @@
 		#size-cells = <2>;
 		ranges;
 
-		bootargs = "console=tty0 loglevel=8 panic=0 clk_ignore_unused pd_ignore_unused maxcpus=8";
-
 		framebuffer: framebuffer {
 			compatible = "simple-framebuffer";
 			memory-region = <&framebuffer_reserved>;

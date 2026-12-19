@@ -248,11 +248,6 @@
 			no-map;
 		};
 		
-		vendor-pool-b3800000@b3800000 {
-            reg = <0x0 0xb3800000 0x0 0x4800000>;
-            no-map;
-        };
-
 		top-block@9b1668000 {
 			reg = <0x9 0xb1668000 0x0 0x4e998000>;
 			no-map;

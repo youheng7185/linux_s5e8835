@@ -1,0 +1,256 @@
+// SPDX-License-Identifier: GPL-2.0
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+
+/ {
+	compatible = "samsung,s5e8835";
+	#address-cells = <2>;
+	#size-cells = <2>;
+	interrupt-parent = <&gic>;
+
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		cpu-map {
+			cluster0 {
+				core0 {
+					cpu = <&cpu0>;
+				};
+
+				core1 {
+					cpu = <&cpu1>;
+				};
+
+				core2 {
+					cpu = <&cpu2>;
+				};
+
+				core3 {
+					cpu = <&cpu3>;
+				};
+			};
+
+			cluster1 {
+				core0 {
+					cpu = <&cpu4>;
+				};
+
+				core1 {
+					cpu = <&cpu5>;
+				};
+
+				core2 {
+					cpu = <&cpu6>;
+				};
+
+				core3 {
+					cpu = <&cpu7>;
+				};
+			};
+		};
+
+		cpu0: cpu@0 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a55";
+			reg = <0x0>;
+			enable-method = "psci";
+		};
+
+		cpu1: cpu@100 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a55";
+			reg = <0x100>;
+			enable-method = "psci";
+		};
+
+		cpu2: cpu@200 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a55";
+			reg = <0x200>;
+			enable-method = "psci";
+		};
+
+		cpu3: cpu@300 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a55";
+			reg = <0x300>;
+			enable-method = "psci";
+		};
+
+		cpu4: cpu@400 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a78";
+			reg = <0x400>;
+			enable-method = "psci";
+		};
+
+		cpu5: cpu@500 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a78";
+			reg = <0x500>;
+			enable-method = "psci";
+		};
+
+		cpu6: cpu@600 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a78";
+			reg = <0x600>;
+			enable-method = "psci";
+		};
+
+		cpu7: cpu@700 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a78";
+			reg = <0x700>;
+			enable-method = "psci";
+		};
+	};
+
+	psci {
+		compatible = "arm,psci-1.0";
+		method = "smc";
+	};
+
+	gic: interrupt-controller@12b01000 {
+		compatible = "arm,gic-400";
+		#interrupt-cells = <3>;
+		#address-cells = <0>;
+		#size-cells = <1>;
+		interrupt-controller;
+		reg = <0x0 0x12b01000 0x0 0x1000>,
+		      <0x0 0x12b02000 0x0 0x1000>,
+		      <0x0 0x12b04000 0x0 0x2000>,
+		      <0x0 0x12b06000 0x0 0x2000>;
+		interrupts = <GIC_PPI 9 (GIC_CPU_MASK_SIMPLE(4) | IRQ_TYPE_LEVEL_HIGH)>;
+	};
+
+	timer {
+		compatible = "arm,armv8-timer";
+		interrupts = <GIC_PPI 13 IRQ_TYPE_LEVEL_LOW>,
+			     <GIC_PPI 14 IRQ_TYPE_LEVEL_LOW>,
+			     <GIC_PPI 11 IRQ_TYPE_LEVEL_LOW>,
+			     <GIC_PPI 10 IRQ_TYPE_LEVEL_LOW>;
+		clock-frequency = <26000000>;
+	};
+
+	reserved_memory: reserved-memory {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		ect-binary@90000000 {
+			reg = <0x0 0x90000000 0x0 0x3a000>;
+			no-map;
+		};
+
+		seclog-mem@c3000000 {
+			reg = <0x0 0xc3000000 0x0 0x80000>;
+			no-map;
+		};
+
+		debug-kinfo@fcfff000 {
+			reg = <0x0 0xfcfff000 0x0 0x1000>;
+			no-map;
+		};
+
+		debug-snapshot-header@fd000000 {
+			reg = <0x0 0xfd000000 0x0 0x10000>;
+			no-map;
+		};
+
+		log-kernel@fd010000 {
+			reg = <0x0 0xfd010000 0x0 0x200000>;
+			no-map;
+		};
+
+		log-s2d@fd210000 {
+			reg = <0x0 0xfd210000 0x0 0x600000>;
+			no-map;
+		};
+
+		log-arrdumpreset@fec10000 {
+			reg = <0x0 0xfec10000 0x0 0x370000>;
+			no-map;
+		};
+
+		log-platform@8ad000000 {
+			reg = <0x8 0xad000000 0x0 0x400000>;
+			no-map;
+		};
+
+		log-first@8ad400000 {
+			reg = <0x8 0xad400000 0x0 0x200000>;
+			no-map;
+		};
+
+		log-kevents@8ad600000 {
+			reg = <0x8 0xad600000 0x0 0x500000>;
+			no-map;
+		};
+
+		log-itmon-history@8adb10000 {
+			reg = <0x8 0xadb10000 0x0 0x1000>;
+			no-map;
+		};
+
+		wdtmsg@8adb11000 {
+			reg = <0x8 0xadb11000 0x0 0x1000>;
+			no-map;
+		};
+
+		log-itmon@fffe0000 {
+			reg = <0x0 0xfffe0000 0x0 0x20000>;
+			no-map;
+		};
+
+		log-bcm@fbc00000 {
+			reg = <0x0 0xfbc00000 0x0 0x400000>;
+			no-map;
+		};
+
+		s2mpu-table@c1800000 {
+			reg = <0x0 0xc1800000 0x0 0x800000>;
+			no-map;
+		};
+
+		cp-rmem@880000000 {
+			reg = <0x8 0x80000000 0x0 0x10000000>;
+			no-map;
+		};
+
+		cp-rmem1@890000000 {
+			reg = <0x8 0x90000000 0x0 0x12100000>;
+			no-map;
+		};
+
+		gnss-rmem@ee000000 {
+			reg = <0x0 0xee000000 0x0 0x600000>;
+			no-map;
+		};
+
+		teegris-rmem@ed310000 {
+			reg = <0x0 0xed310000 0x0 0x2000>;
+			no-map;
+		};
+
+		sec-rdx-bootdev@8b0000000 {
+			reg = <0x8 0xb0000000 0x0 0x7e00000>;
+			no-map;
+		};
+
+		mfc-fw-rmem@8a3000000 {
+			reg = <0x8 0xa3000000 0x0 0x400000>;
+			no-map;
+		};
+
+		secure-camera@96000000 {
+			reg = <0x0 0x96000000 0x0 0x4000000>;
+			no-map;
+		};
+
+		vendor-pool-b3800000@b3800000 {
+			reg = <0x0 0xb3800000 0x0 0x4800000>;
+			no-map;
+		};
+	};
+};

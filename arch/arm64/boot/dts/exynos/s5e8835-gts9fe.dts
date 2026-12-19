@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: GPL-2.0
+/dts-v1/;
+
+#include "s5e8835.dtsi"
+
+/ {
+	model = "Samsung Galaxy Tab S9 FE (SM-X610)";
+	compatible = "samsung,gts9fepwifi", "samsung,s5e8835";
+
+	chosen {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		bootargs = "console=tty0 loglevel=8 panic=0 clk_ignore_unused pd_ignore_unused maxcpus=1";
+
+		framebuffer: framebuffer {
+			compatible = "simple-framebuffer";
+			memory-region = <&framebuffer_reserved>;
+			width = <1600>;
+			height = <2560>;
+			stride = <6400>;
+			format = "x8r8g8b8";
+		};
+	};
+
+/*
+	memory@80000000 {
+		device_type = "memory";
+		reg = <0x0 0x80000000 0x0 0x80000000>,
+		      <0x8 0x80000000 0x1 0x80000000>;
+	};
+*/
+	memory@80000000 {
+		device_type = "memory";
+		reg = <0x0 0x80000000 0x0 0x38000000>;
+	};
+	memory@c1400000 {
+		device_type = "memory";
+		reg = <0x0 0xc1400000 0x0 0x01400000>;
+	};
+	memory@c2a00000 {
+		device_type = "memory";
+		reg = <0x0 0xc2a00000 0x0 0x1d600000>;
+	};
+	memory@e0300000 {
+		device_type = "memory";
+		reg = <0x0 0xe0300000 0x0 0x1fd00000>;
+	};
+	memory@880000000 {
+		device_type = "memory";
+		reg = <0x8 0x80000000 0x0 0x80000000>;
+	};
+	memory@900000000 {
+		device_type = "memory";
+		reg = <0x9 0x00000000 0x0 0x80000000>;
+	};
+	memory@980000000 {
+		device_type = "memory";
+		reg = <0x9 0x80000000 0x0 0x80000000>;
+	};
+};
+
+&reserved_memory {
+	framebuffer_reserved: framebuffer@fa200000 {
+		reg = <0x0 0xfa200000 0x0 0xfa0000>;
+		no-map;
+	};
+};

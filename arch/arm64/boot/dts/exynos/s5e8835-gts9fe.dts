@@ -2,6 +2,9 @@
 /dts-v1/;
 
 #include "s5e8835.dtsi"
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/input/input.h>
+#include "exynos-pinctrl.h"
 
 / {
 	model = "Samsung Galaxy Tab S9 FE (SM-X610)";
@@ -59,11 +62,52 @@
 		device_type = "memory";
 		reg = <0x9 0x80000000 0x0 0x80000000>;
 	};
+
+	/*
+	 * NOTE: neither gpio-keys nor gpio-keys-polled applies pinctrl
+	 * states (no pinctrl handling in the driver); the vendor node
+	 * carried pinctrl-0 as well. Kept here to document intent only.
+	 */
+	gpio-keys-polled {
+		compatible = "gpio-keys-polled";
+		poll-interval = <50>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&key_volup>;
+
+		volume-up {
+			label = "gpio-keys: KEY_VOLUMEUP";
+			gpios = <&gpa1 0 GPIO_ACTIVE_LOW>;
+			linux,code = <KEY_VOLUMEUP>;
+			debounce-interval = <15>;
+		};
+	};
 };
 
 &reserved_memory {
 	framebuffer_reserved: framebuffer@fa200000 {
 		reg = <0x0 0xfa200000 0x0 0xfa0000>;
 		no-map;
+	};
+};
+
+/*
+ * Volume-up key, ported from the vendor board DT
+ * (gts9fepwifi_eur_open_w00_r07.dts): gpio_keys button@3 wires
+ * KEY_VOLUMEUP (0x73) to gpa1-0, active low (gpios flags 0x0f),
+ * debounce 0x0f; pin state "key-volup" (fragment@61) configures
+ * gpa1-0 as EINT with pull-up and drv 0x03.
+ *
+ * KEY_VOLUMEDOWN exists only on the S2MPU15 PMIC in the vendor DT
+ * (s2mpu15-keys button@2), not on any GPIO, so it is not added here.
+ * The vendor button also had gpio-key,wakeup, which
+ * gpio-keys-polled rejects (it returns -EINVAL for wakeup buttons),
+ * so it is omitted.
+ */
+&pinctrl_alive {
+	key_volup: key-volup {
+		samsung,pins = "gpa1-0";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_EINT>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_UP>;
+		samsung,pin-drv = <3>;
 	};
 };

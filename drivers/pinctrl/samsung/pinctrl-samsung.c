@@ -1516,6 +1516,8 @@ static const struct of_device_id samsung_pinctrl_dt_match[] = {
 		.data = &exynosautov9_of_data },
 	{ .compatible = "samsung,exynosautov920-pinctrl",
 		.data = &exynosautov920_of_data },
+	{ .compatible = "samsung,s5e8835-pinctrl",
+		.data = &s5e8835_of_data },
 	{ .compatible = "tesla,fsd-pinctrl",
 		.data = &fsd_of_data },
 #endif

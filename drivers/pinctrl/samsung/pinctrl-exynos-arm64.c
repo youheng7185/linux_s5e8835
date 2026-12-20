@@ -959,12 +959,31 @@ static const struct samsung_pin_bank_data s5e8835_pin_alive[] __initconst = {
 	GS101_PIN_BANK_EINTW(1, 0x160, "gpc7", 0x24, 0x28),
 };
 
+/* pin banks of s5e8835 pin-controller (GPIO_PERI=0x10040000) */
+static const struct samsung_pin_bank_data s5e8835_pin_peri[] __initconst = {
+	GS101_PIN_BANK_EINTG(8, 0x00, "gpp0", 0x00, 0x00),
+	GS101_PIN_BANK_EINTG(8, 0x20, "gpp1", 0x04, 0x08),
+	GS101_PIN_BANK_EINTG(6, 0x40, "gpp2", 0x08, 0x10),
+	GS101_PIN_BANK_EINTG(5, 0x60, "gpg0", 0x0c, 0x18),
+	GS101_PIN_BANK_EINTG(3, 0x80, "gpg1", 0x10, 0x20),
+	GS101_PIN_BANK_EINTG(2, 0xa0, "gpg2", 0x14, 0x24),
+	GS101_PIN_BANK_EINTG(6, 0xc0, "gpb0", 0x18, 0x28),
+	GS101_PIN_BANK_EINTG(4, 0xe0, "gpb1", 0x1c, 0x30),
+};
+
 static const struct samsung_pin_ctrl s5e8835_pin_ctrl[] __initconst = {
 	{
 		/* pin-controller instance 0 ALIVE data */
 		.pin_banks	= s5e8835_pin_alive,
 		.nr_banks	= ARRAY_SIZE(s5e8835_pin_alive),
 		.eint_wkup_init = exynos_eint_wkup_init,
+		.suspend	= exynos_pinctrl_suspend,
+		.resume		= exynos_pinctrl_resume,
+	}, {
+		/* pin-controller instance 1 PERI data */
+		.pin_banks	= s5e8835_pin_peri,
+		.nr_banks	= ARRAY_SIZE(s5e8835_pin_peri),
+		.eint_gpio_init = exynos_eint_gpio_init,
 		.suspend	= exynos_pinctrl_suspend,
 		.resume		= exynos_pinctrl_resume,
 	},

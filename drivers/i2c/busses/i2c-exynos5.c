@@ -11,6 +11,7 @@
 #include <linux/i2c.h>
 #include <linux/time.h>
 #include <linux/interrupt.h>
+#include <linux/irq.h>
 #include <linux/delay.h>
 #include <linux/errno.h>
 #include <linux/err.h>
@@ -512,6 +513,11 @@ static irqreturn_t exynos5_i2c_irq(int irqno, void *dev_id)
 	int_status = readl(i2c->regs + HSI2C_INT_STATUS);
 	writel(int_status, i2c->regs + HSI2C_INT_STATUS);
 
+	if (!i2c->msg) {
+		spin_unlock(&i2c->lock);
+		return IRQ_NONE;
+	}
+
 	/* handle interrupt related to the transfer status */
 	switch (i2c->variant->hw) {
 	case I2C_TYPE_EXYNOSAUTOV9:
@@ -943,14 +949,23 @@ static int exynos5_i2c_probe(struct platform_device *pdev)
 	if (ret < 0)
 		goto err_clk;
 
+	i2c->variant = of_device_get_match_data(&pdev->dev);
+	if (!i2c->variant) {
+		dev_err(&pdev->dev, "missing HSI2C variant data\n");
+		ret = -EINVAL;
+		goto err_clk;
+	}
+
+	writel(0, i2c->regs + HSI2C_INT_ENABLE);
+	exynos5_i2c_clr_pend_irq(i2c);
+	irq_set_irqchip_state(i2c->irq, IRQCHIP_STATE_PENDING, false);
+
 	ret = devm_request_irq(&pdev->dev, i2c->irq, exynos5_i2c_irq,
 			       IRQF_NO_SUSPEND, dev_name(&pdev->dev), i2c);
 	if (ret != 0) {
 		dev_err(&pdev->dev, "cannot request HS-I2C IRQ %d\n", i2c->irq);
 		goto err_clk;
 	}
-
-	i2c->variant = of_device_get_match_data(&pdev->dev);
 
 	ret = exynos5_hsi2c_clock_setup(i2c);
 	if (ret)

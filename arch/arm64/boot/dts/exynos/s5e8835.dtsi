@@ -2,6 +2,8 @@
 #include <dt-bindings/interrupt-controller/arm-gic.h>
 #include <dt-bindings/gpio/gpio.h>
 #include <dt-bindings/input/input.h>
+#include <dt-bindings/soc/samsung,exynos-usi.h>
+#include "exynos-pinctrl.h"
 
 / {
 	compatible = "samsung,s5e8835";
@@ -11,6 +13,7 @@
 
 	aliases {
 		pinctrl0 = &pinctrl_alive;
+		pinctrl1 = &pinctrl_peri;
 	};
 
 	cpus {
@@ -140,11 +143,30 @@
 	};
 
 	/*
+	 * External fixed-rate clocks from the vendor clk-s5e8835.c
+	 * (OSCCLK1 = fin_pll1 52 MHz, OSCCLK2 = fin_pll2 26 MHz; OSCCLK2
+	 * feeds PERI). Mainline has no s5e8835 CMU driver yet.
+	 */
+	oscclk1: clock-osc1 {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <52000000>;
+		clock-output-names = "fin_pll1";
+	};
+
+	oscclk2: clock-osc2 {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <26000000>;
+		clock-output-names = "fin_pll2";
+	};
+
+	/*
 	 * GPIO_ALIVE pin controller. Ported from the vendor DT
 	 * (s5e8835/arch/arm64/boot/dts/exynos/s5e8835.dts, pinctrl@11850000)
 	 * with 4-cell addressing for this tree's root (#address-cells/#size-cells
-	 * = 2). Only the ALIVE controller is ported; CMGP, HSIUFS, PERI,
-	 * PERIMMC and VTS are not.
+	 * = 2). ALIVE and PERI are ported; CMGP, HSIUFS, PERIMMC and VTS are
+	 * not.
 	 */
 	pinctrl_alive: pinctrl@11850000 {
 		compatible = "samsung,s5e8835-pinctrl";
@@ -262,6 +284,119 @@
 			#interrupt-cells = <2>;
 			interrupt-parent = <&gic>;
 			interrupts = <GIC_SPI 19 IRQ_TYPE_LEVEL_HIGH>;
+		};
+	};
+
+	pinctrl_peri: pinctrl@10040000 {
+		compatible = "samsung,s5e8835-pinctrl";
+		reg = <0x0 0x10040000 0x0 0xa20>;
+		interrupts = <GIC_SPI 388 IRQ_TYPE_LEVEL_HIGH>;
+
+		gpp0: gpp0-gpio-bank {
+			gpio-controller;
+			#gpio-cells = <2>;
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+
+		gpp1: gpp1-gpio-bank {
+			gpio-controller;
+			#gpio-cells = <2>;
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+
+		gpp2: gpp2-gpio-bank {
+			gpio-controller;
+			#gpio-cells = <2>;
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+
+		gpg0: gpg0-gpio-bank {
+			gpio-controller;
+			#gpio-cells = <2>;
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+
+		gpg1: gpg1-gpio-bank {
+			gpio-controller;
+			#gpio-cells = <2>;
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+
+		gpg2: gpg2-gpio-bank {
+			gpio-controller;
+			#gpio-cells = <2>;
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+
+		gpb0: gpb0-gpio-bank {
+			gpio-controller;
+			#gpio-cells = <2>;
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+
+		gpb1: gpb1-gpio-bank {
+			gpio-controller;
+			#gpio-cells = <2>;
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+
+		hsi2c9_bus: hsi2c9-bus {
+			samsung,pins = "gpp2-2", "gpp2-3";
+			samsung,pin-function = <EXYNOS_PIN_FUNC_3>;
+			samsung,pin-pud = <EXYNOS_PIN_PULL_UP>;
+			samsung,pin-drv = <EXYNOS5420_PIN_DRV_LV1>;
+			samsung,pin-con-pdn = <EXYNOS_PIN_PDN_PREV>;
+			samsung,pin-pud-pdn = <EXYNOS_PIN_PULL_UP>;
+		};
+	};
+
+	/* PERI system registers (USI SW_CONF is at offset 0x28 for hsi2c9). */
+	syscon_peri: syscon@10023000 {
+		compatible = "samsung,exynos-sysreg-peri", "syscon";
+		reg = <0x0 0x10023000 0x0 0x100>;
+	};
+
+	/*
+	 * PERI USI4 wrapper for hsi2c9. The vendor USI-v2 mode field is the
+	 * I2C bit (bit 2, value 4); mainline's USI_MODE_I2C = 3 maps to that.
+	 * Mainline has no "samsung,exynos-usi-v2" driver, but the wrapper
+	 * layout and sysreg mode match the mainline exynos850-usi binding.
+	 * Both clocks are placeholders from the only modelled PERI oscillator;
+	 * the real PERI gates/dividers are not modelled yet.
+	 */
+	usi9: usi@138a00c0 {
+		compatible = "samsung,exynos850-usi";
+		reg = <0x0 0x138a00c0 0x0 0x20>;
+		samsung,sysreg = <&syscon_peri 0x28>;
+		samsung,mode = <USI_MODE_I2C>;
+		#address-cells = <1>;
+		#size-cells = <1>;
+		/* Child (1/1 cells) 0x138a0000..0x138a00c0 maps 1:1 to root (2/2). */
+		ranges = <0x138a0000 0x0 0x138a0000 0xc0>;
+		clocks = <&oscclk2>, <&oscclk2>;
+		clock-names = "pclk", "ipclk";
+		status = "okay";
+
+		hsi2c9: i2c@138a0000 {
+			compatible = "samsung,exynos5-hsi2c";
+			reg = <0x138a0000 0xc0>;
+			interrupts = <GIC_SPI 409 IRQ_TYPE_LEVEL_HIGH>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			clocks = <&oscclk2>;
+			clock-names = "hsi2c";
+			pinctrl-names = "default";
+			pinctrl-0 = <&hsi2c9_bus>;
+			clock-frequency = <100000>;
+			status = "okay";
 		};
 	};
 
